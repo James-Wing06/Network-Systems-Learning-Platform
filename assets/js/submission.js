@@ -1,4 +1,4 @@
-/* global CodeDashMock, CodeDash_API */
+/* global CodeDash_API */
 // biome-ignore lint/suspicious/noRedundantUseStrict: Preserve strict mode for classic browser scripts.
 "use strict";
 
@@ -10,7 +10,7 @@ const code = document.querySelector("#code");
 const difficulty = document.querySelector("#ticket-difficulty");
 const statusLabel = document.querySelector("#workspace-status");
 const id = new URLSearchParams(location.search).get("id");
-const question = CodeDashMock.questions.find((item) => item.id === id);
+let question = null;
 function addTextElement(parent, tag, value, className = "") {
   const element = document.createElement(tag);
   element.textContent = String(value);
@@ -54,6 +54,9 @@ function renderServerResult(data) {
 }
 
 async function handleSubmission(mode) {
+  if (!question) {
+    return feedback("No question has been loaded", true);
+  }
   const source = code.value;
   if (!source.trim()) {
     return feedback("Enter code before submitting.", true);
@@ -89,51 +92,123 @@ async function handleSubmission(mode) {
       true,
     );
   } finally {
-    submit.disabled = false;
+    submit.disabled = !CodeDash_API.enabled;
     if (runTests) runTests.disabled = !CodeDash_API.enabled;
   }
 }
-if (ticket && submit && result && code) {
-  if (!question) {
+async function loadQuestion() {
+  const language = document.querySelector("#language");
+
+  submit.disabled = true;
+  code.disabled = true;
+
+  if (runTests) runTests.disabled = true;
+  if (language) language.disabled = true;
+  if (statusLabel) statusLabel.textContent = "Loading";
+
+  try {
+    if (!id) {
+      throw new Error("No question was selected.");
+    }
+
+    const data = await CodeDash_API.getQuestion(id);
+    question = data.question;
+
+    ticket.replaceChildren();
+
+    if (difficulty) {
+      difficulty.textContent = question.difficulty;
+    }
+
+    addTextElement(ticket, "h1", question.title);
+
+    const meta = document.createElement("div");
+    meta.className = "ticket-meta";
+
+    addTextElement(meta, "span", question.category, "pill");
+    addTextElement(meta, "span", question.difficulty, "pill");
+
+    ticket.append(meta);
+
+    addTextElement(ticket, "h3", "Problem Description");
+    addTextElement(ticket, "p", question.description);
+
+    // Display public test cases returned by the backend.
+    if (question.examples.length > 0) {
+      question.examples.forEach((example, index) => {
+        addTextElement(ticket, "h3", `Example ${index + 1}`);
+
+        addTextElement(ticket, "h4", "Input");
+        addTextElement(ticket, "pre", example.input, "ticket-example");
+
+        addTextElement(ticket, "h4", "Expected Output");
+        addTextElement(ticket, "pre", example.output, "ticket-example");
+      });
+    } else {
+      addTextElement(ticket, "p", "No public examples available.");
+    }
+
+    // Populate supported programming languages.
+    if (!language) {
+      throw new Error("Language selector is unavailable.");
+    }
+
+    language.replaceChildren();
+
+    for (const item of question.languages) {
+      const option = document.createElement("option");
+
+      option.value = String(item.id);
+      option.textContent = item.name;
+
+      language.append(option);
+    }
+
+    if (question.languages.length === 0) {
+      throw new Error("No supported languages are available.");
+    }
+
+    // Allow indentation using the Tab key.
+    code.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+
+      event.preventDefault();
+
+      code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+    });
+
+    code.disabled = false;
+    language.disabled = false;
+    submit.disabled = !CodeDash_API.enabled;
+
+    if (runTests) {
+      runTests.disabled = !CodeDash_API.enabled;
+
+      runTests.addEventListener("click", () => handleSubmission("run"));
+    }
+
+    submit.addEventListener("click", () => handleSubmission("submit"));
+
+    if (statusLabel) statusLabel.textContent = "Ready";
+
+    feedback("Write your solution and run the tests.");
+  } catch (error) {
+    ticket.replaceChildren();
+
     addTextElement(
       ticket,
       "p",
-      "Question not found. Return to the challenge list.",
+      error instanceof Error ? error.message : "Unable to load question.",
       "notice error",
     );
-    if (difficulty) difficulty.textContent = "Unavailable";
-    submit.disabled = true;
-    code.disabled = true;
-    feedback("Choose a valid challenge before writing a solution.", true);
-  } else {
-    if (difficulty) difficulty.textContent = question.difficulty;
-    addTextElement(ticket, "h1", question.title);
-    const meta = document.createElement("div");
-    meta.className = "ticket-meta";
-    addTextElement(meta, "span", question.category, "pill");
-    addTextElement(meta, "span", question.difficulty, "pill");
-    ticket.append(meta);
-    addTextElement(ticket, "h3", "Problem Description");
-    addTextElement(ticket, "p", question.description);
-    const examples = [
-      ["Input", question.input],
-      ["Expected Output", question.output],
-      ["Example", question.example],
-    ];
 
-    for (const [heading, value] of examples) {
-      addTextElement(ticket, "h3", heading);
-      addTextElement(ticket, "div", value, "ticket-example");
-    }
-    code.addEventListener("keydown", (event) => {
-      if (event.key !== "Tab") return;
-      event.preventDefault();
-      code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
-    });
-    if (runTests) {
-      runTests.disabled = !CodeDash_API.enabled;
-      runTests.addEventListener("click", () => handleSubmission("run"));
-    }
-    submit.addEventListener("click", () => handleSubmission("submit"));
+    if (difficulty) difficulty.textContent = "Unavailable";
+    if (statusLabel) statusLabel.textContent = "Unavailable";
+
+    feedback("Unable to initialize the challenge workspace.", true);
   }
+}
+
+if (ticket && submit && result && code) {
+  loadQuestion();
 }

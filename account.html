@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -6,17 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+    <meta name="description" content="Manage your CodeDash account and profile.">
+
     <title>CodeDash | Account</title>
 
     <link rel="stylesheet" href="assets/css/style.css">
-
 </head>
 
 <body>
-
-    <div class="demo-banner">
-        Frontend demonstration: accounts, saved scores, and grading require backend integration.
-    </div>
 
     <header>
         <nav class="navbar" aria-label="Main navigation">
@@ -44,33 +40,69 @@
 
             <h2>Profile</h2>
 
-            <p>
-                Account details will load from the server after login is implemented.
-            </p>
-
-            <div class="notice">
-                No user is signed in. The frontend does not store passwords or pretend to create accounts.
+            <div id="account-message" class="notice" aria-live="polite">
+                Loading account information...
             </div>
 
-            <div class="actions">
+            <div id="profile-details" hidden>
+
+                <p>
+                    <strong>Username:</strong>
+                    <span id="profile-username"></span>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <span id="profile-email"></span>
+                </p>
+
+                <div class="actions">
+                    <button id="logout-button" class="btn primary" type="button">
+                        Log out
+                    </button>
+                </div>
+
+            </div>
+
+            <div id="guest-actions" class="actions" hidden>
                 <a href="login.html" class="btn primary">Log in</a>
                 <a href="register.html" class="text-link">Register</a>
             </div>
 
         </div>
 
-        <div class="panel">
+        <div id="delete-panel" class="panel" hidden>
 
             <h2>Delete account</h2>
 
             <p>
-                Account deletion requires authenticated server-side confirmation
-                and is not available in demo mode.
+                Permanently delete your account, submission history,
+                and saved progress. This action cannot be undone.
             </p>
 
-            <button class="btn" type="button" disabled>
-                Delete account (unavailable)
-            </button>
+            <form id="delete-account-form">
+
+                <label for="delete-password">
+                    Confirm your password
+                </label>
+
+                <input
+                    type="password"
+                    id="delete-password"
+                    name="password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <div class="actions">
+                    <button id="delete-account-button" class="btn" type="submit">
+                        Delete account
+                    </button>
+                </div>
+
+                <div id="delete-message" aria-live="polite"></div>
+
+            </form>
 
         </div>
 
@@ -81,6 +113,9 @@
         <p>Learn. Practice. Improve.</p>
     </footer>
 
-   <script src="assets/js/script.js" defer></script>
+    <script src="assets/js/api.js" defer></script>
+    <script src="assets/js/script.js" defer></script>
+    <script src="assets/js/account.js" defer></script>
+
 </body>
 </html>

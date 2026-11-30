@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,9 +11,6 @@
 </head>
 
 <body>
-    <div class="demo-banner">
-        Frontend demonstration: accounts, saved scores, and grading require backend integration.
-    </div>
 
     <header>
         <nav class="navbar" aria-label="Main navigation">
@@ -44,11 +40,11 @@
                 </p>
 
                 <div class="hero-buttons">
-                    <a href="questions.html" class="btn btn-primary">
+                    <a href="questions.html" class="btn primary">
                         Explore Challenges
                     </a>
 
-                    <a href="about.html" class="btn btn-secondary">
+                    <a href="about.html" class="btn secondary">
                         About CodeDash
                     </a>
                 </div>
@@ -56,7 +52,7 @@
         </section>
 
         <section class="features">
-            <div class="container">
+            <div class="section-container">
                 <h2>Why CodeDash?</h2>
 
                 <p class="section-description">
@@ -64,8 +60,8 @@
                     scenario-based challenges.
                 </p>
 
-                <div class="cards">
-                    <div class="card">
+                <div class="feature-grid">
+                    <div class="feature-card">
                         <h3>Real-World Scenarios</h3>
                         <p>
                             Solve challenges presented as IT support
@@ -73,7 +69,7 @@
                         </p>
                     </div>
 
-                    <div class="card">
+                    <div class="feature-card">
                         <h3>Multiple Difficulty Levels</h3>
                         <p>
                             Progress from beginner-friendly exercises
@@ -81,19 +77,19 @@
                         </p>
                     </div>
 
-                    <div class="card">
+                    <div class="feature-card">
                         <h3>Automated Feedback</h3>
                         <p>
-                            The planned grading system will evaluate
-                            submitted solutions using test cases.
+                            Submit solutions for automated evaluation
+                            using test cases and review your grading feedback.
                         </p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="categories">
-            <div class="container">
+        <section class="categories-preview">
+            <div class="section-container">
                 <h2>Challenge Categories</h2>
 
                 <p class="section-description">
@@ -101,42 +97,48 @@
                     and programming.
                 </p>
 
-                <div class="cards">
-                    <div class="card">
+                <div class="category-grid">
+                    <div class="category-card">
                         <h3>Network Layering &amp; Addressing</h3>
                         <p>
                             Practice IP addressing, subnetting,
                             and networking fundamentals.
                         </p>
 
-                        <a href="questions.html">View Challenges</a>
+                        <a href="questions.html" class="text-link">
+                            View Challenges
+                        </a>
                     </div>
 
-                    <div class="card">
+                    <div class="category-card">
                         <h3>Troubleshooting &amp; Diagnosis</h3>
                         <p>
                             Investigate network problems and develop
                             solutions to technical support scenarios.
                         </p>
 
-                        <a href="questions.html">View Challenges</a>
+                        <a href="questions.html" class="text-link">
+                            View Challenges
+                        </a>
                     </div>
 
-                    <div class="card">
+                    <div class="category-card">
                         <h3>Protocol Parsing &amp; Data Processing</h3>
                         <p>
                             Work with network-related data, protocols,
                             and programming exercises.
                         </p>
 
-                        <a href="questions.html">View Challenges</a>
+                        <a href="questions.html" class="text-link">
+                            View Challenges
+                        </a>
                     </div>
                 </div>
             </div>
         </section>
 
         <section class="cta">
-            <div class="container">
+            <div class="section-container">
                 <h2>Ready to Start Learning?</h2>
 
                 <p>
@@ -144,7 +146,7 @@
                     your networking knowledge.
                 </p>
 
-                <a href="register.html" class="btn btn-primary">
+                <a href="register.html" class="btn primary">
                     Get Started
                 </a>
 
@@ -161,6 +163,7 @@
         <p>Learn. Practice. Improve.</p>
     </footer>
 
+    <script src="assets/js/api.js" defer></script>
     <script src="assets/js/script.js" defer></script>
 </body>
 </html>
