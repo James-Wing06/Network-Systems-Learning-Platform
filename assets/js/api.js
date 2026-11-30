@@ -32,9 +32,7 @@ globalThis.CodeDash_API = {
 
     if (!response.ok || data.success === false) {
       const error = new Error(
-        data.message ||
-        data.error ||
-        `Server error (${response.status}).`,
+        data.message || data.error || `Server error (${response.status}).`,
       );
 
       error.status = response.status;
@@ -86,9 +84,7 @@ globalThis.CodeDash_API = {
 
   // Retrieve a specific question.
   async getQuestion(questionId) {
-    return this.request(
-      `/api/questions/${encodeURIComponent(questionId)}`,
-    );
+    return this.request(`/api/questions/${encodeURIComponent(questionId)}`);
   },
 
   // Retrieve the current user's submission history.
@@ -102,7 +98,7 @@ globalThis.CodeDash_API = {
       throw new Error("Grading backend is currently disabled.");
     }
 
-    if (!code || !code.trim()) {
+    if (!code?.trim()) {
       throw new Error("Please enter your solution before submitting");
     }
 

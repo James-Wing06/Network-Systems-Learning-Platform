@@ -139,20 +139,10 @@ async function loadQuestion() {
         addTextElement(ticket, "h3", `Example ${index + 1}`);
 
         addTextElement(ticket, "h4", "Input");
-        addTextElement(
-          ticket,
-          "pre",
-          example.input,
-          "ticket-example",
-        );
+        addTextElement(ticket, "pre", example.input, "ticket-example");
 
         addTextElement(ticket, "h4", "Expected Output");
-        addTextElement(
-          ticket,
-          "pre",
-          example.output,
-          "ticket-example",
-        );
+        addTextElement(ticket, "pre", example.output, "ticket-example");
       });
     } else {
       addTextElement(ticket, "p", "No public examples available.");
@@ -184,12 +174,7 @@ async function loadQuestion() {
 
       event.preventDefault();
 
-      code.setRangeText(
-        "    ",
-        code.selectionStart,
-        code.selectionEnd,
-        "end",
-      );
+      code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
     });
 
     code.disabled = false;
@@ -199,28 +184,21 @@ async function loadQuestion() {
     if (runTests) {
       runTests.disabled = !CodeDash_API.enabled;
 
-      runTests.addEventListener("click", () =>
-        handleSubmission("run"),
-      );
+      runTests.addEventListener("click", () => handleSubmission("run"));
     }
 
-    submit.addEventListener("click", () =>
-      handleSubmission("submit"),
-    );
+    submit.addEventListener("click", () => handleSubmission("submit"));
 
     if (statusLabel) statusLabel.textContent = "Ready";
 
     feedback("Write your solution and run the tests.");
-
   } catch (error) {
     ticket.replaceChildren();
 
     addTextElement(
       ticket,
       "p",
-      error instanceof Error
-        ? error.message
-        : "Unable to load question.",
+      error instanceof Error ? error.message : "Unable to load question.",
       "notice error",
     );
 

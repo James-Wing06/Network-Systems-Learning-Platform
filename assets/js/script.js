@@ -17,9 +17,7 @@
       return;
     }
 
-    const loginLink = document.querySelector(
-      '.nav-links a[href="login.html"]',
-    );
+    const loginLink = document.querySelector('.nav-links a[href="login.html"]');
 
     const registerLink = document.querySelector(
       '.nav-links a[href="register.html"]',

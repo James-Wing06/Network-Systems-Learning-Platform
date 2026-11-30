@@ -1,4 +1,3 @@
-
 "use strict";
 
 const test = require("node:test");
@@ -38,12 +37,7 @@ test("login sends the correct endpoint and credentials", async (t) => {
 test("registration sends all required account fields", async (t) => {
   const fetchMock = mockResponse(t, { success: true }, 201);
 
-  await api.register(
-    "alex",
-    "alex@example.com",
-    "12345678",
-    "12345678",
-  );
+  await api.register("alex", "alex@example.com", "12345678", "12345678");
 
   const [url, options] = fetchMock.mock.calls[0].arguments;
 
@@ -80,10 +74,14 @@ test("current user request retrieves session information", async (t) => {
 });
 
 test("unauthenticated requests preserve HTTP status", async (t) => {
-  mockResponse(t, {
-    success: false,
-    message: "Not authenticated.",
-  }, 401);
+  mockResponse(
+    t,
+    {
+      success: false,
+      message: "Not authenticated.",
+    },
+    401,
+  );
 
   await assert.rejects(api.getCurrentUser(), {
     message: "Not authenticated.",
@@ -202,10 +200,14 @@ test("empty and whitespace-only solutions are rejected", async (t) => {
 });
 
 test("server errors are reported to the frontend", async (t) => {
-  mockResponse(t, {
-    success: false,
-    message: "Database unavailable.",
-  }, 500);
+  mockResponse(
+    t,
+    {
+      success: false,
+      message: "Database unavailable.",
+    },
+    500,
+  );
 
   await assert.rejects(api.getQuestions(), {
     message: "Database unavailable.",

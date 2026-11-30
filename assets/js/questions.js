@@ -16,12 +16,10 @@ function render() {
 
   const filtered = questions.filter(
     (q) =>
-      (categoryFilter.value === "all" ||
-        q.category === categoryFilter.value) &&
+      (categoryFilter.value === "all" || q.category === categoryFilter.value) &&
       (difficultyFilter.value === "all" ||
         q.difficulty === difficultyFilter.value) &&
-      (!term ||
-        `${q.title} ${q.description}`.toLowerCase().includes(term)),
+      (!term || `${q.title} ${q.description}`.toLowerCase().includes(term)),
   );
 
   list.replaceChildren();

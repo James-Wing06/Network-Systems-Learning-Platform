@@ -46,9 +46,7 @@
       const response = await CodeDash_API.getQuestions();
       const data = response.questions;
 
-      const categories = [
-        ...new Set(data.map((q) => q.category)),
-      ];
+      const categories = [...new Set(data.map((q) => q.category))];
 
       total.textContent = String(data.length);
       categoriesCount.textContent = String(categories.length);
@@ -86,9 +84,7 @@
           descriptions[name] || "Practice networking challenges",
         );
 
-        const amount = data.filter(
-          (q) => q.category === name,
-        ).length;
+        const amount = data.filter((q) => q.category === name).length;
 
         addElement(
           card,
@@ -97,12 +93,7 @@
           "dashboard-category-count",
         );
 
-        const link = addElement(
-          card,
-          "a",
-          "Browse challenges",
-          "text-link",
-        );
+        const link = addElement(card, "a", "Browse challenges", "text-link");
 
         link.href = "questions.html";
 
@@ -111,9 +102,7 @@
 
       // Display difficulty distribution.
       for (const difficulty of ["Easy", "Medium", "Hard"]) {
-        const amount = data.filter(
-          (q) => q.difficulty === difficulty,
-        ).length;
+        const amount = data.filter((q) => q.difficulty === difficulty).length;
 
         const row = document.createElement("div");
         row.className = "difficulty-row";
@@ -126,9 +115,7 @@
         const bar = document.createElement("div");
         bar.className = "difficulty-bar";
 
-        const percentage = data.length
-          ? (amount / data.length) * 100
-          : 0;
+        const percentage = data.length ? (amount / data.length) * 100 : 0;
 
         bar.style.width = `${percentage}%`;
 
@@ -153,20 +140,16 @@
       });
 
       if (!data.length) {
-        categoryContainer.textContent =
-          "No categories available.";
+        categoryContainer.textContent = "No categories available.";
 
-        suggestions.textContent =
-          "No challenges available.";
+        suggestions.textContent = "No challenges available.";
       }
     } catch (error) {
       categoryContainer.textContent = error.message;
 
-      difficultyContainer.textContent =
-        "Unable to load difficulty breakdown.";
+      difficultyContainer.textContent = "Unable to load difficulty breakdown.";
 
-      suggestions.textContent =
-        "Unable to load challenges.";
+      suggestions.textContent = "Unable to load challenges.";
     }
   }
 
@@ -180,9 +163,7 @@
       const response = await CodeDash_API.getSubmissions();
       const submissions = response.submissions;
 
-      const passed = submissions.filter(
-        (item) => item.status === "passed",
-      );
+      const passed = submissions.filter((item) => item.status === "passed");
 
       // Count each completed question only once.
       const completedQuestions = new Set(
@@ -198,10 +179,7 @@
         const points = Number(item.score) || 0;
         const previous = bestScores.get(item.question_id) || 0;
 
-        bestScores.set(
-          item.question_id,
-          Math.max(previous, points),
-        );
+        bestScores.set(item.question_id, Math.max(previous, points));
       });
 
       const totalScore = [...bestScores.values()].reduce(
@@ -225,15 +203,9 @@
 
         const details = document.createElement("div");
 
-        const link = addElement(
-          details,
-          "a",
-          item.question_title,
-          "text-link",
-        );
+        const link = addElement(details, "a", item.question_title, "text-link");
 
-        link.href =
-          `question.html?id=${encodeURIComponent(item.question_id)}`;
+        link.href = `question.html?id=${encodeURIComponent(item.question_id)}`;
 
         addElement(details, "p", `Status: ${item.status}`);
 
@@ -242,9 +214,7 @@
         addElement(
           row,
           "span",
-          item.score == null
-            ? "Not graded"
-            : `Score: ${item.score}`,
+          item.score == null ? "Not graded" : `Score: ${item.score}`,
         );
 
         history.append(row);
@@ -262,12 +232,7 @@
           "Log in to view your progress and submission history.",
         );
 
-        const link = addElement(
-          history,
-          "a",
-          "Log in",
-          "text-link",
-        );
+        const link = addElement(history, "a", "Log in", "text-link");
 
         link.href = "login.html";
       } else {
@@ -276,8 +241,5 @@
     }
   }
 
-  await Promise.all([
-    loadChallenges(),
-    loadProgress(),
-  ]);
+  await Promise.all([loadChallenges(), loadProgress()]);
 })();

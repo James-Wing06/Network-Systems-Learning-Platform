@@ -581,6 +581,11 @@ pre {
   cursor: not-allowed;
 }
 
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .workspace-actions .btn:not(.primary) {
   background: #e2e8f0;
   color: #334155;
@@ -912,12 +917,8 @@ pre {
 
 /* Ensure hidden account controls remain hidden. */
 [hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: Hidden controls must override component display styles. */
   display: none !important;
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 #profile-details p {
