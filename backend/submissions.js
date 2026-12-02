@@ -10,7 +10,10 @@ const router = express.Router();
 router.use(requireAuth);
 
 function normalizeLanguageName(name) {
-  return String(name).trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return String(name)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
 }
 function error(res, code, message) {
   return res.status(code).json({ success: false, error: message });
@@ -20,14 +23,20 @@ async function findSupportedLanguage(qid, submitted) {
   const [languages] = await pool.execute(
     `SELECT l.language_id, l.name
        FROM languages l JOIN question_languages ql ON ql.language_id = l.language_id
-      WHERE ql.question_id=? ORDER BY l.language_id`, [qid]
+      WHERE ql.question_id=? ORDER BY l.language_id`,
+    [qid],
   );
   const candidate = String(submitted).trim();
   const key = normalizeLanguageName(candidate);
-  return languages.find(l => String(l.language_id) === candidate ||
-    normalizeLanguageName(l.name) === key ||
-    (key === 'python' && normalizeLanguageName(l.name).startsWith('python')) ||
-    (key === 'javascript' && normalizeLanguageName(l.name).startsWith('javascript')));
+  return languages.find(
+    (l) =>
+      String(l.language_id) === candidate ||
+      normalizeLanguageName(l.name) === key ||
+      (key === "python" &&
+        normalizeLanguageName(l.name).startsWith("python")) ||
+      (key === "javascript" &&
+        normalizeLanguageName(l.name).startsWith("javascript")),
+  );
 }
 
 // POST /api/submissions -- front-end api.js contract: questionId, language, code, mode.
@@ -51,26 +60,48 @@ router.post("/", async (req, res) => {
   let submissionId = null;
   try {
     const [questionRows] = await pool.execute(
-      "SELECT question_id FROM questions WHERE question_id=?", [id]
+      "SELECT question_id FROM questions WHERE question_id=?",
+      [id],
     );
     if (!questionRows.length) return error(res, 404, "Question not found.");
 
     const supported = await findSupportedLanguage(id, language);
-    if (!supported) return error(res, 400, "Language is not supported for this question.");
+    if (!supported)
+      return error(res, 400, "Language is not supported for this question.");
 
-    // The grader account, not the public application account, reads hidden tests.
+    //Run mode evaluates public tests only
+    //Submit mode evaluates both public and hidden test.
     const graderDb = getGraderPool();
-    const [cases] = await graderDb.execute(
-      `SELECT test_case_id, input_data, expected_out
-         FROM test_cases WHERE question_id=? ORDER BY test_case_id`, [id]
-    );
-    if (!cases.length) return error(res, 422, "Question has no test cases yet.");
+
+    const testQuery =
+      mode === "run"
+        ? `SELECT test_case_id, input_data, expected_out
+          FROM test_cases
+          WHERE question_id=? AND is_hidden=0
+          ORDER BY test_case_id`
+        : `SELECT test_case_id, input_data,expected_out
+          FROM test_cases
+          WHERE question_id=?
+          ORDER BY test_case_id`;
+
+    const [cases] = await graderDb.execute(testQuery, [id]);
+
+    if (!cases.length) {
+      return error(
+        res,
+        422,
+        mode === "run"
+          ? "Question has no public test cases yet."
+          : "Question has no test cases yet.",
+      );
+    }
 
     // "run" is unsaved practice; "submit" persists an owned submission.
     if (mode === "submit") {
       const [inserted] = await pool.execute(
         `INSERT INTO submissions (question_id, user_id, language_id, code)
-         VALUES (?, ?, ?, ?)`, [id, req.session.userId, supported.language_id, code]
+         VALUES (?, ?, ?, ?)`,
+        [id, req.session.userId, supported.language_id, code],
       );
       submissionId = inserted.insertId;
     }
@@ -85,11 +116,17 @@ router.post("/", async (req, res) => {
         // The database's chk_submissions_status enum is not assumed to include 'error'.
         await graderDb.execute(
           "UPDATE submissions SET feedback=? WHERE submission_id=?",
-          ["Evaluation service unavailable. Submission has not been graded.", submissionId]
+          [
+            "Evaluation service unavailable. Submission has not been graded.",
+            submissionId,
+          ],
         );
       }
-      return error(res, judgeError.statusCode || 503,
-        "Evaluation service unavailable or not configured. No grade was recorded.");
+      return error(
+        res,
+        judgeError.statusCode || 503,
+        "Evaluation service unavailable or not configured. No grade was recorded.",
+      );
     }
 
     if (submissionId !== null) {
@@ -97,14 +134,24 @@ router.post("/", async (req, res) => {
         `UPDATE submissions
             SET status=?, score=?, feedback=?
           WHERE submission_id=?`,
-        [result.status === "Passed" ? "passed" : "failed", result.score, result.feedback, submissionId]
+        [
+          result.status === "Passed" ? "passed" : "failed",
+          result.score,
+          result.feedback,
+          submissionId,
+        ],
       );
     }
     return res.json({ success: true, mode, submissionId, ...result });
   } catch (err) {
     console.error("Submission API error:", err);
-    return error(res, err.statusCode || 500,
-      err.statusCode === 503 ? "Grading service is not configured." : "Could not process submission.");
+    return error(
+      res,
+      err.statusCode || 500,
+      err.statusCode === 503
+        ? "Grading service is not configured."
+        : "Could not process submission.",
+    );
   }
 });
 
@@ -118,7 +165,7 @@ router.get("/me", async (req, res) => {
          FROM submissions s JOIN questions q ON q.question_id=s.question_id
         WHERE s.user_id=?
         ORDER BY s.submitted_at DESC, s.submission_id DESC LIMIT 100`,
-      [req.session.userId]
+      [req.session.userId],
     );
     return res.json({ success: true, submissions: rows });
   } catch (err) {
@@ -136,7 +183,7 @@ router.get("/:id", async (req, res) => {
       `SELECT submission_id, question_id, language_id, status, score,
               feedback, submitted_at
          FROM submissions WHERE submission_id=? AND user_id=? LIMIT 1`,
-      [sid, req.session.userId]
+      [sid, req.session.userId],
     );
     if (!rows.length) return error(res, 404, "Submission not found.");
     return res.json({ success: true, submission: rows[0] });
